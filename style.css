@@ -88,18 +88,10 @@ strong {
   font-size: 1.4rem;
   letter-spacing: -0.04em;
 }
-strong i {
-  background: linear-gradient(#409bff, #0865e9);
-  color: white;
-  border-radius: 30%;
-  width: 1.65em;
-  height: 1.65em;
-  box-shadow:
-    0 4px 10px #006bdb26,
-    inset 0 1px 1px #fff9;
-}
-strong svg {
-  padding: 0.13em;
+.brand {
+  width: 1.9em;
+  height: 1.9em;
+  filter: drop-shadow(0 3px 5px #006bdb26);
 }
 nav,
 .tools button,
@@ -341,6 +333,7 @@ dialog .primary:hover {
 }
 select,
 textarea,
+#audio .setting input,
 #title {
   border: 1px solid #cad7e5;
   border-radius: 0.65rem;
@@ -618,4 +611,66 @@ main:has(.board) .plane {
 @media (max-width: 355px) {
   .tools { gap: .15rem }
   .tools button { width: 2.25rem; height: 2.25rem }
+}
+
+#audio .setting {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem;
+}
+#audio .setting input,
+#audio .setting select {
+  width: 100%;
+  min-width: 0;
+}
+#audio #speechPreview {
+  overflow-wrap: anywhere;
+  color: #025ac4;
+}
+#audio .row {
+  flex-wrap: wrap;
+}
+#audio #rate {
+  min-width: 0;
+  width: min(28vw, 9rem);
+}
+
+.custom-bg .plane { display: none; }
+.dark-bg strong, .dark-bg #display:not(.groups), .dark-bg #rule,
+.dark-bg #hint { color: white; text-shadow: 0 1px 4px #0006; }
+.dark-bg .tools, .dark-bg nav, .dark-bg .step, .dark-bg footer,
+.dark-bg kbd, .dark-bg #hint button { color: #102e52; text-shadow: none; }
+.dark-bg #progress { color: #102e52; text-shadow: none; }
+#bgColor {
+  width: 4rem;
+  height: 2.4rem;
+  padding: .1rem;
+  background: white;
+  border: 1px solid #cad7e5;
+  border-radius: .55rem;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .tools { gap: .35rem; }
+  .tools button { width: 2.35rem; height: 2.35rem; }
+}
+@media (max-width: 450px) {
+  header strong { font-size: 1rem; gap: .2rem; }
+  header .brand { width: 1.5em; height: 1.5em; }
+  .tools button { width: 2rem; height: 2rem; padding: 0; }
+}
+
+#preferences section:not([hidden]) { display: grid; gap: .85rem; }
+.segments {
+  display: flex;
+  padding: .24rem;
+  border-radius: 1rem;
+  background: #e5effc;
+}
+.segments button { flex: 1; border-radius: .8rem; }
+.segments [aria-pressed="true"] {
+  background: white;
+  color: #0866e9;
+  box-shadow: 0 2px 6px #17457918;
 }

@@ -8,6 +8,7 @@ def data(path, mime):
     return f"data:{mime};base64," + b64encode((root / path).read_bytes()).decode()
 
 html = (root / 'template.html').read_text()
+html = html.replace('logo.svg', data('logo.svg', 'image/svg+xml'))
 css = (root / 'style.css').read_text().replace('landscape.svg', data('landscape.svg', 'image/svg+xml'))
 js = (root / 'app.js').read_text()
 for name in ['start', 'congrats']:

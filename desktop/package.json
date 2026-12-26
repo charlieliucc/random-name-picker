@@ -1,0 +1,6 @@
+{
+  "name":"cc-classroom-desktop",
+  "private":true,
+  "scripts":{"prepare:web":"node prepare.mjs","dev":"tauri dev","build":"tauri build","portable":"node portable.mjs"},
+  "devDependencies":{"@tauri-apps/cli":"^2"}
+}

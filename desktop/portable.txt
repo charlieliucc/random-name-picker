@@ -1,0 +1,7 @@
+CC Random Name Picker 2.1.0 · Windows x64 便携测试版
+
+先将整个 ZIP 解压到可写文件夹或 U 盘，再双击 CC Random Name Picker.exe。请保留同目录下的 DLL。
+需要 Windows 10/11 x64 和 Microsoft Edge WebView2 运行时。没有中文语音时，请安装系统中文语音包。
+点击名单管理导入 Excel、CSV、TXT 或直接粘贴名单。按空格开始和停止点名，Esc 可取消滚动。
+班级、设置与记录保存在程序旁的 Data/classroom.db。退出软件后再移动整个文件夹或安全弹出 U 盘。
+升级时请先备份 Data。不要向他人分发已使用的文件夹，数据库内含未加密的学生信息。

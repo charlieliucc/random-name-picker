@@ -1,0 +1,15 @@
+[package]
+name = "cc-classroom"
+version = "2.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+rusqlite = {version="0.37", features= ["bundled"] }
+rfd = "0.15"
+
+[features]
+portable = []

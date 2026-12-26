@@ -1,6 +1,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const paths = {
+  settings: "M10 2h4l.6 2.6 2 .9L19 4.2l2.8 4.6-2.1 1.8v2.8l2.1 1.8-2.8 4.6-2.4-1.3-2 .9L14 22h-4l-.6-2.6-2-.9L5 19.8l-2.8-4.6 2.1-1.8v-2.8L2.2 8.8 5 4.2l2.4 1.3 2-.9ZM15.6 12a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 1 1 7.2 0",
+  picture: "M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM3 17l5-5 4 4 4-6 5 7M9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0",
   info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8h.01M11 11h1v5h1",
   shuffle:
     "M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3",
@@ -83,6 +85,9 @@ const defaults = {
   unique: true,
 };
 db ??= defaults;
+db.rollSpeed ??= 120;
+db.prefix ??= "";
+db.suffix ??= "";
 // Match only the original, unchanged demo roster in older browser storage.
 const demoIndex = db.classes.findIndex(({ title, names }) => {
   if (title !== "示例班级" || names.length !== 36) return false;
@@ -103,6 +108,7 @@ function save() {
     localStorage.setItem(key, JSON.stringify(db));
   } catch {
     notify("本地保存失败，关闭页面前请导出记录");
+    return false;
   }
 }
 const emptyClass = makeClass("新建班级", []);
@@ -154,8 +160,8 @@ function say(names, retries = 12) {
     waiting = setTimeout(() => say(names, retries - 1), 150);
     return;
   }
-  if (!voice) return notify("没有可用的本机中文语音，请查看声音与播报设置");
-  const u = new SpeechSynthesisUtterance(names.join("，"));
+  if (!voice) return notify("没有可用的本机中文语音，请查看点名速度与播报设置");
+  const u = new SpeechSynthesisUtterance(announcement(names));
   speech = u;
   u.voice = voice;
   u.lang = voice.lang;
@@ -165,7 +171,7 @@ function say(names, retries = 12) {
   };
   synth.speak(u);
 }
-for (const id of ["music", "speak", "rate", "unique"]) {
+for (const id of ["music", "speak", "rate", "unique", "rollSpeed"]) {
   const el = $(id),
     prop = el.type === "checkbox" ? "checked" : "value";
   el[prop] = db[id];
@@ -181,13 +187,104 @@ $("voices").onchange = () => {
   db.voice = $("voices").value;
   save();
 };
-$("test").onclick = () => say(["请张小明同学回答问题"]);
-$("openAbout").onclick = () => $("about").showModal();
-$("sound").onclick = () => {
-  updateVoices();
-  $("audio").showModal();
+function announcement(names) {
+  return db.prefix + names.join("，") + db.suffix;
+}
+function previewAnnouncement() {
+  $("speechPreview").textContent = "试听示例 · " + announcement(["张小明"]);
+}
+for (const id of ["prefix", "suffix"]) {
+  const field = $(id);
+  field.value = db[id];
+  field.oninput = () => {
+    db[id] = field.value;
+    previewAnnouncement();
+  };
+  field.onchange = save;
+}
+previewAnnouncement();
+$("test").onclick = () => say(["张小明"]);
+function applyBackground(value) {
+  const color = /^#[\da-f]{6}$/i.test(value);
+  const photo = /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(value);
+  const body = document.body;
+  body.classList.toggle("custom-bg", color || photo);
+  body.style.background = photo
+    ? 'linear-gradient(#ffffffa6,#ffffffa6), url("' + value + '") center/cover no-repeat'
+    : color ? value : "";
+  if (color) $("bgColor").value = value;
+  const [r,g,b] = $("bgColor").value.slice(1).match(/../g).map(v => parseInt(v,16));
+  body.classList.toggle("dark-bg", color && r*.299 + g*.587 + b*.114 < 145);
+}
+applyBackground(db.background);
+function settingsPage(background) {
+  silence();
+  $("appearance").setAttribute("aria-pressed", String(background));
+  $("sound").setAttribute("aria-pressed", String(!background));
+  $("background").hidden = !background;
+  $("audio").hidden = background;
+  $("preferences").scrollTop = 0;
+}
+$("appearance").onclick = () => settingsPage(true);
+$("sound").onclick = () => settingsPage(false);
+function setBackground(value) {
+  const previous = db.background;
+  db.background = value;
+  if (save() === false) {
+    db.background = previous;
+    return;
+  }
+  applyBackground(value);
+  $("preferences").close();
+}
+$("useColor").onclick = () => setBackground($("bgColor").value);
+$("restoreBg").onclick = () => setBackground("");
+$("chooseBg").onclick = () => $("bgFile").click();
+$("bgFile").onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type) || file.size > 20*1024*1024)
+    return notify("请选择 20 MB 以内的 JPG、PNG 或 WebP 图片");
+  const dialog = $("preferences");
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  $("chooseBg").disabled = true;
+  try {
+    image.src = url;
+    await image.decode();
+    if (!dialog.open || $("background").hidden) return;
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    for (const quality of [.85,.68,.48,.3]) {
+      const data = canvas.toDataURL("image/jpeg",quality);
+      if (data.startsWith("data:image/jpeg;") && data.length < 750000)
+        return setBackground(data);
+    }
+    notify("图片压缩后仍过大，请换一张较小的图片");
+  } catch {
+    notify("无法读取图片，请重新选择");
+  } finally {
+    URL.revokeObjectURL(url);
+    $("chooseBg").disabled = false;
+  }
 };
-$("audio").onclose = silence;
+$("openAbout").onclick = () => $("about").showModal();
+$("settings").onclick = () => {
+  updateVoices();
+  settingsPage(false);
+  $("preferences").showModal();
+};
+$("preferences").onclose = () => {
+  silence();
+  save();
+};
 $("full").onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -287,7 +384,6 @@ function render() {
   teams = Math.min(total, Math.max(2, teams));
   $("classBtn").querySelector("span").textContent =
     c.title + " · " + total + " 人";
-  $("sound").replaceChildren(icon(db.speak || db.music ? "volume" : "mute"));
   $("pick").setAttribute("aria-pressed", !grouping);
   $("group").setAttribute("aria-pressed", grouping);
   $("rule").hidden = grouping;
@@ -306,7 +402,7 @@ function render() {
     "unique",
     "group",
     "pick",
-    "sound",
+    "settings",
     "openAbout",
   ])
     $(id).disabled = rolling;
@@ -375,7 +471,7 @@ function act() {
     if (reduced.matches) show(["抽取中…"]);
     else {
       frame();
-      timer = setInterval(frame, 120);
+      timer = setInterval(frame, db.rollSpeed);
     }
     if (db.music) bg.play().catch(() => notify("无法播放音乐"));
     return;

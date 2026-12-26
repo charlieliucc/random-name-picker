@@ -3,14 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CC课堂点名神器</title>
+<link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 <body>
 <header>
-  <strong><i data-icon="shuffle"></i>CC课堂点名神器</strong>
+  <strong><img class="brand" src="logo.svg" alt="">CC课堂点名神器</strong>
   <nav><button id="pick" data-icon="user">随机点名</button><button id="group" data-icon="users">随机分组</button></nav>
   <div class="tools">
     <button id="openAbout" title="关于 CC课堂点名神器" aria-label="关于 CC课堂点名神器" aria-haspopup="dialog" data-icon="info"></button>
-    <button id="sound" title="声音与播报" data-icon="volume"></button>
+    <button id="settings" title="设置" aria-label="设置" aria-haspopup="dialog" data-icon="settings"></button>
     <button id="full" title="全屏" data-icon="full"></button>
   </div>
 </header>
@@ -38,10 +39,12 @@
 </footer>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="about-header">
-    <strong><i data-icon="shuffle"></i></strong>
+    <strong><img class="brand" src="logo.svg" alt=""></strong>
     <div><h2 id="aboutTitle">CC课堂点名神器</h2><p>随机点名与课堂分组</p></div>
   </div>
   <dl class="about-details">
+    <div><dt>当前版本</dt><dd>2.1</dd></div>
+    <div><dt>更新日期</dt><dd>2026 年 12 月 26 日</dd></div>
     <div><dt>开发者</dt><dd>Charlieliucc</dd></div>
     <div><dt>GitHub 仓库</dt><dd><a href="https://github.com/charlieliucc/random-name-picker" target="_blank" rel="noopener noreferrer">charlieliucc/random-name-picker ↗</a></dd></div>
     <div><dt>联系邮箱</dt><dd><a href="mailto:charlieliucc@outlook.com">charlieliucc@outlook.com</a></dd></div>
@@ -64,15 +67,37 @@
   <div id="entries"></div>
   <button id="erase">清空记录与进度</button>
 </dialog>
-<dialog id="audio">
-  <h2>声音与播报</h2>
+<dialog id="preferences" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">设置</h2>
+  <div class="segments" role="group" aria-label="设置分类">
+    <button id="sound" aria-controls="audio" aria-pressed="true">点名与播报</button>
+    <button id="appearance" aria-controls="background" aria-pressed="false">背景</button>
+  </div>
+  <section id="background" hidden>
+  <div class="row"><label>背景颜色 <input id="bgColor" type="color" value="#daf1ff"></label><button class="primary" id="useColor">应用纯色</button></div>
+  <hr>
+  <input type="file" hidden id="bgFile" accept="image/png,image/jpeg,image/webp">
+  <button id="chooseBg" data-icon="picture">选择本地图片</button>
+  <p>支持 20 MB 以内的 JPG、PNG 和 WebP。图片居中铺满，自动加浅色遮罩，方便看清姓名。</p>
+  <button id="restoreBg">恢复默认山水背景</button>
+  </section>
+  <section id="audio">
+  <label class="setting">滚动速度<select id="rollSpeed">
+    <option value="360">很慢</option><option value="220">慢</option>
+    <option value="120">标准</option><option value="80">快</option><option value="50">很快</option>
+  </select></label>
+  <hr>
   <label><input type="checkbox" id="speak">点名后自动朗读姓名</label>
   <select id="voices" aria-label="中文语音"></select>
   <p id="voiceInfo"></p>
-  <div class="row"><label>语速 <input type="range" min=".6" max="1.4" step=".1" id="rate"></label><button id="test" data-icon="volume">试听</button></div>
+  <label class="setting">姓名前<input id="prefix" maxlength="80" placeholder="例如：请"></label>
+  <label class="setting">姓名后<input id="suffix" maxlength="80" placeholder="例如：同学回答问题"></label>
+  <p id="speechPreview"></p>
+  <div class="row"><label>朗读语速 <input type="range" min=".6" max="1.4" step=".1" id="rate"></label><button id="test" data-icon="volume">试听</button></div>
   <hr>
   <label><input type="checkbox" id="music">滚动音乐与结束音效</label>
   <p>自动朗读时省略结束音效。只使用本机中文语音，分组时不自动朗读。</p>
+  </section>
 </dialog>
 <div id="notice" role="status"></div>
 <dialog id="choose"><h2>切换班级</h2><div id="choices"></div><button id="newClass">新建或导入班级</button></dialog>

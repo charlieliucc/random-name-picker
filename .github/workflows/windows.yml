@@ -1,0 +1,57 @@
+name: Windows portable acceptance
+on:
+  push:
+    branches: [windows-acceptance-2.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify and unpack 2.1
+        shell: pwsh
+        run: |
+          $zip = "CC-Random-Name-Picker-2.1-Windows-x64.zip"
+          if (!(Test-Path $zip)) {
+            Invoke-WebRequest "https://github.com/charlieliucc/random-name-picker/releases/download/v2.1/$zip" -OutFile $zip
+          }
+          if ((Get-FileHash $zip).Hash -ne "aa82a70f9cd1d3f09efed72d8e99ac5c7d87d687e13e818ccfcc3fb044fb8a8f") { throw 'Checksum mismatch' }
+          Expand-Archive $zip portable
+          python -m pip install pywinauto==0.6.9 pillow
+      - name: Ensure Microsoft WebView2 runtime
+        shell: pwsh
+        run: |
+          $runtime = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+          if (!(Test-Path "$runtime\*\msedgewebview2.exe")) {
+            Write-Host "::notice::Installing Microsoft WebView2"
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:TEMP\WebView2Setup.exe"
+            $sig = Get-AuthenticodeSignature "$env:TEMP\WebView2Setup.exe"
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike '*Microsoft Corporation*') { throw 'Invalid WebView2 signature' }
+            Start-Process "$env:TEMP\WebView2Setup.exe" -ArgumentList '/silent /install' -Wait
+          }
+      - name: Launch EXE, settings, draws, groups, portable restart
+        run: python -u desktop/tests/windows.py
+      - name: Verify SQLite history and non-repeating names
+        shell: python
+        run: |
+          import sqlite3,json
+          conn=sqlite3.connect('移动 教室/Data/classroom.db')
+          data=json.loads(conn.execute('SELECT data FROM classroom').fetchone()[0])
+          assert len(data['classes'])==1
+          group,a,b=data['classes'][-1]['history']
+          assert len(set(a['names']+b['names']))==4
+          assert sorted(sum(group['groups'],[]))==sorted('甲乙丙丁')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: '*.png'
+          if-no-files-found: ignore
