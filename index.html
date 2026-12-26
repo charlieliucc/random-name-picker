@@ -784,22 +784,30 @@ try {
   db = JSON.parse(localStorage.getItem(key));
 } catch {}
 const defaults = {
-  classes: [
-    makeClass(
-      "示例班级",
-      "张子涵 李明轩 王若曦 赵一诺 陈思远 刘浩然 林雨桐 周星宇 孙可欣 徐嘉宁 吴天佑 杨梓萱 许安琪 郑宇航 胡景行 何诗语 邓晨曦 方子墨 蒋欣怡 黄小满 韩清越 谢文博 冯子昂 白安然 沈知夏 宋佳音 高云帆 唐可心 罗嘉禾 苏沐阳 江晓彤 陆明哲 吴念安 孟星辰 马思齐 顾一凡".split(
-        " ",
-      ),
-    ),
-  ],
-  current: 0,
+  classes: [],
+  current: -1,
   speak: true,
   music: false,
   rate: 1,
   voice: "",
   unique: true,
 };
-db ??= structuredClone(defaults);
+db ??= defaults;
+// Match only the original, unchanged demo roster in older browser storage.
+const demoIndex = db.classes.findIndex(({ title, names }) => {
+  if (title !== "示例班级" || names.length !== 36) return false;
+  let fingerprint = 0;
+  for (const char of names.join(" ")) {
+    fingerprint = (fingerprint * 31 + char.charCodeAt(0)) >>> 0;
+  }
+  return fingerprint === 713736796;
+});
+if (demoIndex !== -1) {
+  const active = db.classes[db.current];
+  db.classes.splice(demoIndex, 1);
+  db.current = db.classes.length ? Math.max(0, db.classes.indexOf(active)) : -1;
+  save();
+}
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(db));
@@ -807,7 +815,8 @@ function save() {
     notify("本地保存失败，关闭页面前请导出记录");
   }
 }
-const current = () => db.classes[db.current];
+const emptyClass = makeClass("新建班级", []);
+const current = () => db.classes[db.current] ?? emptyClass;
 const synth = window.speechSynthesis;
 let voices = [],
   speech,
@@ -1011,6 +1020,19 @@ function render() {
     "openAbout",
   ])
     $(id).disabled = rolling;
+  $("records").disabled = rolling || !total;
+  $("options").hidden = !total;
+  if (!total) {
+    $("classBtn").querySelector("span").textContent = "新建班级";
+    $("progress").textContent = "暂无班级";
+    $("go").disabled = false;
+    $("go").replaceChildren(icon("plus"), "导入名单");
+    $("hint").textContent = "支持 Excel、CSV、TXT 或粘贴姓名";
+    $("stage").classList.remove("board");
+    display.className = "intro";
+    show([grouping ? "随机分组" : "谁来回答？"]);
+    return;
+  }
   $("progress").replaceChildren();
   const b = document.createElement("b");
   b.textContent = drawn().size;
@@ -1051,6 +1073,7 @@ function render() {
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 function act() {
   if ($("go").disabled) return;
+  if (!db.classes.length) return edit(-1);
   silence();
   const c = current(),
     a = pool();
@@ -1157,6 +1180,7 @@ function switchClass(i) {
   render();
 }
 $("classBtn").onclick = () => {
+  if (!db.classes.length) return edit(-1);
   $("choices").replaceChildren(
     ...db.classes.map((c, i) => {
       const btn = button(c.title + " · " + c.names.length + " 人", () => {
@@ -1206,7 +1230,6 @@ $("remove").onclick = () => {
   const i = +$("classes").value;
   if (!confirm("删除「" + db.classes[i].title + "」及其所有记录？")) return;
   db.classes.splice(i, 1);
-  if (!db.classes.length) db.classes = structuredClone(defaults.classes);
   switchClass(
     i < db.current
       ? db.current - 1
