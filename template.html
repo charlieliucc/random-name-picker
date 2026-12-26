@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CC课堂点名神器</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+  <strong><i data-icon="shuffle"></i>CC课堂点名神器</strong>
+  <nav><button id="pick" data-icon="user">随机点名</button><button id="group" data-icon="users">随机分组</button></nav>
+  <div class="tools">
+    <button id="openAbout" title="关于 CC课堂点名神器" aria-label="关于 CC课堂点名神器" aria-haspopup="dialog" data-icon="info"></button>
+    <button id="sound" title="声音与播报" data-icon="volume"></button>
+    <button id="full" title="全屏" data-icon="full"></button>
+  </div>
+</header>
+<main>
+  <svg class="plane" viewBox="0 0 350 204" aria-hidden="true">
+    <path d="M6 196C166 193 197 66 115 95S144 240 254 57" fill="none" stroke="#519fea" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 10"/>
+    <path fill="#2875de" d="M223 49L340 6L259 86L254 63Z"/>
+    <path fill="#fff" d="M216 48L340 6L253 61Z"/>
+    <path fill="#58abff" d="M258 85L269 66L340 6Z"/>
+    <path fill="#f9fdff" d="M265 66L340 6L306 89Z"/>
+  </svg>
+  <button id="classBtn" data-icon="book"><span></span><i data-icon="down"></i></button>
+  <section id="stage"><div id="display"></div></section>
+  <div id="options">
+    <div class="step"><button id="minus" title="减少" data-icon="minus"></button><b id="count"></b><button id="plus" title="增加" data-icon="plus"></button></div>
+    <label id="rule"><input type="checkbox" id="unique">本轮不重复</label>
+  </div>
+  <button id="go"></button>
+  <div id="hint"></div>
+</main>
+<footer>
+  <button id="manage" data-icon="list">名单管理</button>
+  <div id="progress"></div>
+  <button id="records" data-icon="history">点名记录</button>
+</footer>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="about-header">
+    <strong><i data-icon="shuffle"></i></strong>
+    <div><h2 id="aboutTitle">CC课堂点名神器</h2><p>随机点名与课堂分组</p></div>
+  </div>
+  <dl class="about-details">
+    <div><dt>开发者</dt><dd>Charlieliucc</dd></div>
+    <div><dt>GitHub 仓库</dt><dd><a href="https://github.com/charlieliucc/random-name-picker" target="_blank" rel="noopener noreferrer">charlieliucc/random-name-picker ↗</a></dd></div>
+    <div><dt>联系邮箱</dt><dd><a href="mailto:charlieliucc@outlook.com">charlieliucc@outlook.com</a></dd></div>
+  </dl>
+  <p>名单和课堂记录保存在当前浏览器中。Excel 文件在本机解析，姓名播报仅使用本地中文语音。</p>
+  <form method="dialog"><button autofocus class="primary">完成</button></form>
+</dialog>
+<dialog id="roster">
+  <h2>名单管理</h2>
+  <div class="row"><select id="classes" aria-label="切换班级"></select><button id="add">新建班级</button></div>
+  <input id="title" aria-label="班级名称" maxlength="30" placeholder="班级名称">
+  <textarea id="names" aria-label="学生名单" placeholder="每行一个姓名，可直接粘贴一列名单"></textarea>
+  <div class="row"><button id="importBtn">导入文件</button><input hidden type="file" multiple accept=".txt,.csv,.xlsx,.xls" id="file"><button id="clear">清空输入</button><span id="total"></span></div>
+  <p>导入 Excel、CSV 或 TXT 新建班级。同名请加编号区分。修改名单会开始新一轮，保留历史记录。</p>
+  <div class="row"><button id="remove">删除班级</button><button id="save" class="primary">保存并使用</button></div>
+</dialog>
+<dialog id="log">
+  <h2>课堂记录</h2>
+  <div class="row"><button id="reset">开始新一轮</button><button id="export">导出记录</button></div>
+  <div id="entries"></div>
+  <button id="erase">清空记录与进度</button>
+</dialog>
+<dialog id="audio">
+  <h2>声音与播报</h2>
+  <label><input type="checkbox" id="speak">点名后自动朗读姓名</label>
+  <select id="voices" aria-label="中文语音"></select>
+  <p id="voiceInfo"></p>
+  <div class="row"><label>语速 <input type="range" min=".6" max="1.4" step=".1" id="rate"></label><button id="test" data-icon="volume">试听</button></div>
+  <hr>
+  <label><input type="checkbox" id="music">滚动音乐与结束音效</label>
+  <p>自动朗读时省略结束音效。只使用本机中文语音，分组时不自动朗读。</p>
+</dialog>
+<div id="notice" role="status"></div>
+<dialog id="choose"><h2>切换班级</h2><div id="choices"></div><button id="newClass">新建或导入班级</button></dialog>
+<dialog id="sheet">
+<h2>导入班级</h2>
+<small id="filename"></small>
+<label>工作表<select id="sheets"></select></label>
+<label>姓名列<select id="column"></select></label>
+<label>起始行<input type="number" min="1" id="first"></label>
+<label>班级名<input id="className" maxlength="30"></label>
+<p id="preview"></p>
+<div class="row"><button id="skip">跳过文件</button><button id="another">导入并继续选表</button><button class="primary" id="accept">导入</button></div>
+</dialog>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body></html>
