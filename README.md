@@ -2,7 +2,7 @@
 
 适合教室大屏的随机点名和分组工具。用浏览器打开即可，无需注册。支持 Excel 名单、多班级切换、不重复点名和中文语音播报。
 
-**[在线使用](https://charlieliucc.github.io/random-name-picker/)**　·　**[下载单文件](https://charlieliucc.github.io/random-name-picker/download.html)**　·　[下载完整压缩包](https://github.com/charlieliucc/random-name-picker/archive/refs/heads/main.zip)
+**[在线使用](https://charlieliucc.github.io/random-name-picker/)**　·　**[下载单文件](https://github.com/charlieliucc/random-name-picker/releases/latest/download/index.html)**　·　[下载离线包（含使用说明）](https://github.com/charlieliucc/random-name-picker/releases/latest/download/CC-Classroom.zip)
 
 ![课堂主界面，点击班名切换班级，按空格开始点名](docs/classroom.png)
 
@@ -12,7 +12,8 @@
 
 **教室没有网络时，提前把一个文件放进 U 盘即可。**
 
-1. 在联网电脑上点击「下载单文件」，再点蓝色的「下载 index.html」按钮。如果下载页打不开，请打开 [index.html 文件页](https://github.com/charlieliucc/random-name-picker/blob/main/index.html)，点击右上角的下载图标（Download raw file）。也可以下载完整压缩包，解压后取出最外层的 `index.html`。
+1. 在联网电脑上点击「下载单文件」，保存 `index.html`。也可以选择「下载离线包」，解压后会得到同一份 `index.html` 和中文使用说明。两个版本任选其一。
+   如果直接下载失败，请打开 [最新正式版](https://github.com/charlieliucc/random-name-picker/releases/latest)，在 **Assets** 下选择 `index.html` 或 `CC-Classroom.zip`。无需下载 Source code。
 2. 把 `index.html` 和自己的学生名单复制到教室电脑，放在固定文件夹。确认文件名没有多出 `.txt` 后缀。
 3. 双击 `index.html`，建议使用新版 Chrome 或 Edge。界面、音效和 Excel 读取功能已包含在文件内。
 

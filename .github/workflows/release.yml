@@ -1,0 +1,26 @@
+name: Publish offline classroom files
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check standalone page and package teacher files
+        run: |
+          python3 build.py
+          git diff --exit-code -- index.html
+          zip -j CC-Classroom.zip index.html 使用说明.txt
+          unzip -t CC-Classroom.zip
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" index.html CC-Classroom.zip \
+            --verify-tag --title "CC课堂点名神器 $GITHUB_REF_NAME" \
+            --notes-file release-notes.md
